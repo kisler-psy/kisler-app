@@ -97,6 +97,15 @@ const LINKS = {
   shag: "https://study.advicepsy.com/shag-k-svobode",
   article: "https://www.psychologies.ru/wellbeing/chto-takoe-dokazatelnaya-narkologiya-i-pochemu-eto-ne-pro-kodirovki-i-vshivki/"
 };
+const ARTICLES = {
+  dokaz: { src: "Психология", title: "Что такое доказательная наркология и почему это не про «кодировки» и «вшивки»", url: "https://www.psychologies.ru/wellbeing/chto-takoe-dokazatelnaya-narkologiya-i-pochemu-eto-ne-pro-kodirovki-i-vshivki/" },
+  syn: { src: "Психология", title: "«Мой сын делает ставки»: что делать родителям взрослого игрока", url: "https://www.psychologies.ru/articles/moi-syn-delaet-stavki-chto-delat-roditelyam-vzroslogo-igroka/" },
+  mam: { src: "Психология", title: "«Мам, это правда в последний раз»: как семья может помочь справиться с игровой зависимостью", url: "https://www.psychologies.ru/articles/mam-eto-pravda-v-poslednii-raz-kak-semya-mozhet-pomoch-ludomanu-spravitsya-s-zavisimostyu/" },
+  sozav: { src: "Психология", title: "Тебя называют «созависимым»? Нарколог объясняет, почему это опасный термин", url: "https://www.psychologies.ru/standpoint/tebya-nazyvayut-sozavisimym-oi-oni-ne-pravy-narkolog-obyasnyaet-pochemu-eto-opasnyi-termin/" },
+  gazeta: { src: "Газета.ру", title: "Различия между «мужским» и «женским» алкоголизмом", url: "https://www.gazeta.ru/social/news/2020/11/29/n_15291739.shtml" }
+};
+const ROUTE_READ = { self_alko: "dokaz", self_igra: "syn", blizkie_alko: "sozav", blizkie_igra: "mam" };
+function artBtn(k){ const a=ARTICLES[k]; return `<button class="route" onclick="openLink(ARTICLES.${k}.url)"><small>${a.src}</small><b>${a.title}</b></button>`; }
 const NEUTRAL_PHRASE = "Здравствуйте, хочу узнать, как проходит первая встреча.";
 
 /* ===== Маршруты ===== */
@@ -273,7 +282,9 @@ const VIEWS = {
       ${opts}
       <div style="height:6px"></div>
       <p class="hint" style="text-align:center">${R.calm}</p>
-      ${cta(v.key)}`;
+      ${cta(v.key)}
+      <div class="group-title">Почитать по теме</div>
+      ${artBtn(ROUTE_READ[v.key])}`;
   },
   card(v){
     const R = ROUTES[v.key], O = R.options[v.i], C = O.card;
@@ -324,14 +335,16 @@ const VIEWS = {
       <button class="route" onclick="openLink(LINKS.shag)"><small>Для себя · азартные игры</small><b>«Шаг к свободе»: калькулятор, дневник, симуляции</b></button>
       <div class="group-title">Для близких</div>
       <button class="route" onclick="openLink(LINKS.vbk)"><small>Бесплатный закрытый канал</small><b>«Влияние без контроля»</b></button>
+      <div class="group-title">Мои статьи</div>
+      ${Object.keys(ARTICLES).map(artBtn).join("")}
       <div class="group-title">Все разборы</div>
       ${Object.keys(ROUTES).map(k=>`<button class="route" onclick="go({name:'route',key:'${k}',tab:'materials'})"><small>${ROUTES[k].group}</small><b>${ROUTES[k].title}</b></button>`).join("")}`;
   },
   about(){
     return `<div class="hero"><div class="ava" style="background-image:url('${AVA}')"></div>
       <div><h1>Илья Кислер</h1><p class="hint" style="margin:0">Психиатр-нарколог, психотерапевт. Больше 20 лет практики. Прага.</p></div></div>
-      <div class="group-title">Обо мне в прессе</div>
-      <button class="route" onclick="openLink(LINKS.article)"><small>Журнал «Психология»</small><b>Что такое доказательная наркология и почему это не про кодировки</b></button>
+      <div class="group-title">Мои статьи</div>
+      ${Object.keys(ARTICLES).map(artBtn).join("")}
       ${cta("")}
       <button class="btn ghost" onclick="addHome()">Добавить на экран телефона</button>`;
   }
