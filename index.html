@@ -59,6 +59,7 @@
   .q{margin:0 0 8px;padding-left:22px;position:relative}
   .q:before{content:"?";position:absolute;left:0;top:0;width:16px;height:16px;border-radius:50%;background:var(--accent);
     color:var(--accent-text);font-size:11px;display:flex;align-items:center;justify-content:center;margin-top:3px}
+  .q.ok:before{content:"✓"}
   .trust{font-size:14px;color:var(--hint);text-align:center;margin:6px 0 14px}
   .privacy{font-size:13px;color:var(--hint);background:var(--card);border-radius:12px;padding:10px 12px;margin:14px 0}
   .draft{display:inline-block;font-size:11px;background:#ffe9a8;color:#5c4500;border-radius:6px;padding:1px 6px;margin-left:4px;vertical-align:middle}
@@ -224,6 +225,7 @@ if (tg){ try{ tg.ready(); tg.expand(); }catch(e){} }
 function haptic(kind){ try{ tg && tg.HapticFeedback && (kind==="ok" ? tg.HapticFeedback.notificationOccurred("success") : tg.HapticFeedback.impactOccurred("light")); }catch(e){} }
 function openLink(url){
   haptic();
+  if (inTG && url.startsWith("https://study.advicepsy.com/")){ location.href = url; return; }  // тетради открываются в том же окне приложения
   if (inTG){ url.startsWith("https://t.me/") ? tg.openTelegramLink(url) : tg.openLink(url); }
   else { const a=document.createElement("a"); a.href=url; a.target="_blank"; a.rel="noopener"; document.body.appendChild(a); a.click(); a.remove(); }
 }
@@ -260,7 +262,7 @@ function render(v){
 
 function backBtn(){ return stack.length>1 && !inTG ? `<button class="back" onclick="back()">‹ Назад</button>` : ""; }
 function cta(routeKey){
-  return `<button class="btn" onclick="go({name:'contact', route:'${routeKey||""}', tab:'home'})">Написать Илье о первой встрече</button>
+  return `<button class="btn" onclick="go({name:'contact', route:'${routeKey||""}', tab:'home'})">Бесплатная встреча со мной, 20 минут</button>
   <p class="trust">Психиатр-нарколог, психотерапевт, практикую больше двадцати лет. Без кодировок и без стыда.</p>`;
 }
 
@@ -356,19 +358,27 @@ const VIEWS = {
       ${nextLessons(t,l)}`;
   },
   contact(v){
-    const R = v.route ? ROUTES[v.route] : null;
     return `${backBtn()}
-      <h2>Что будет, когда вы напишете</h2>
-      <video class="vid" src="video/vstrecha.mp4" poster="video/vstrecha.jpg" controls playsinline preload="metadata"></video>
+      <h2>«Мне бы просто поговорить с кем-то, кто понимает»</h2>
+      <p>Так мне пишут чаще всего. Уговоры уже были, скандалы тоже, может, даже кодировка. А в голове каша: ждать или уходить, лечить его или себя?</p>
+      <p>Для этого есть первая встреча. Двадцать минут онлайн, бесплатно.</p>
       <div class="card">
-        <p><b>Кто ответит.</b> Скорее всего я сам, иногда мой помощник.</p>
-        <p><b>Когда.</b> Обычно в течение суток, максимум через двое.</p>
-        <p><b>Первая встреча.</b> Бесплатная, 20 минут, только онлайн. Камеру нужно будет включить, это обязательное условие.</p>
-        <p style="margin:0">Всю историю с самого начала рассказывать не нужно, честно. ${R ? R.calm : "Можно прийти и для себя, и по поводу близкого."}</p>
+        <h3>Что вы получите</h3>
+        <p class="q ok">Поймёте, насколько всё серьёзно. Без ярлыков и диагнозов по телефону.</p>
+        <p class="q ok">Уйдёте с одним понятным шагом, который ваша семья может сделать сейчас. Иногда выясняется, что начинать надо с вас самих.</p>
+        <p class="q ok" style="margin:0">Получите честный ответ про кодировки, клиники и «гарантии», если вы об этом думаете.</p>
+      </div>
+      <div class="card">
+        <h3>Чего не будет</h3>
+        <p style="margin:0">Не будет нотаций и стыда. Всю историю с самого начала рассказывать не нужно. Покупать что-то после встречи не обязательно. Если вы пишете о близком, его согласие не нужно, можно прийти одной или одному.</p>
+      </div>
+      <div class="card">
+        <h3>Как это устроено</h3>
+        <p style="margin:0">Пишете мне в Telegram. Отвечаю обычно в течение суток, иногда это делает мой помощник. Встреча онлайн, с включённой камерой. Мест четыре в неделю.</p>
       </div>
       <p class="hint">Не знаете, с чего начать? Можно отправить вот такую фразу, я её скопирую за вас:</p>
       <div class="card" style="font-style:italic">«${phraseFor(v.route)}»</div>
-      <button class="btn" onclick="writeIlia('${v.route||""}')">Скопировать фразу и открыть чат</button>`;
+      <button class="btn" onclick="writeIlia('${v.route||""}')">Записаться на встречу</button>`;
   },
   materials(){
     const s = saved();
