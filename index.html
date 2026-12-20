@@ -83,6 +83,8 @@
   .route.big small{color:var(--accent-text);opacity:.85}
   @keyframes f{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 </style>
+<link rel="preconnect" href="https://study.advicepsy.com">
+<link rel="dns-prefetch" href="https://static.tildacdn.com">
 </head>
 <body>
 <div class="app" id="app"></div>
@@ -228,6 +230,7 @@ function openLink(url){
   // Тетради открываются в том же окне приложения (кроме Telegram Web, где приложение живёт во фрейме).
   // В адрес добавляем платформу, чтобы скрипт Telegram на сайте тетради включил кнопку «Назад».
   if (inTG && url.startsWith("https://study.advicepsy.com/") && !/^web/.test(tg.platform)){
+    const ov=document.createElement("div"); ov.style.cssText="position:fixed;inset:0;z-index:9999;background:rgba(245,242,236,.94);display:flex;align-items:center;justify-content:center;font:600 18px Inter,system-ui,sans-serif;color:#2d6e5e;text-align:center;padding:24px"; ov.textContent="Открываю тетрадь…"; document.body.appendChild(ov); window.addEventListener("pageshow",()=>ov.remove(),{once:true});
     location.href = url.split("#")[0] + "#tgWebAppPlatform=" + encodeURIComponent(tg.platform) + "&tgWebAppVersion=" + encodeURIComponent(tg.version || "7.0") + "&from=kislerapp";
     return;
   }
@@ -290,7 +293,6 @@ const VIEWS = {
       <p>Выберите, что ближе всего к вашей ситуации. Я расскажу, как разбирал бы её у себя на приёме.</p>
       <div class="group-title">Для себя</div>
       ${r("self_alko")}${r("self_igra")}
-      <div class="group-title">Рабочие тетради самопомощи</div>
       <button class="route" onclick="openLink(LINKS.brositPit)"><small>Для себя · алкоголь</small><b>🍷 «Бросить пить»: таймер тяги, тест, дневник</b></button>
       <button class="route" onclick="openLink(LINKS.shag)"><small>Для себя · азартные игры</small><b>🧭 «Шаг к свободе»: калькулятор, дневник, симуляции</b></button>
       <button class="route" onclick="openLink(LINKS.kurit)"><small>Для себя · курение</small><b>🚭 «Бросить курить»: тетрадь самопомощи</b></button>
