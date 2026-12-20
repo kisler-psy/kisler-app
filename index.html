@@ -225,7 +225,12 @@ if (tg){ try{ tg.ready(); tg.expand(); }catch(e){} }
 function haptic(kind){ try{ tg && tg.HapticFeedback && (kind==="ok" ? tg.HapticFeedback.notificationOccurred("success") : tg.HapticFeedback.impactOccurred("light")); }catch(e){} }
 function openLink(url){
   haptic();
-  if (inTG && url.startsWith("https://study.advicepsy.com/")){ location.href = url; return; }  // тетради открываются в том же окне приложения
+  // Тетради открываются в том же окне приложения (кроме Telegram Web, где приложение живёт во фрейме).
+  // В адрес добавляем платформу, чтобы скрипт Telegram на сайте тетради включил кнопку «Назад».
+  if (inTG && url.startsWith("https://study.advicepsy.com/") && !/^web/.test(tg.platform)){
+    location.href = url.split("#")[0] + "#tgWebAppPlatform=" + encodeURIComponent(tg.platform) + "&tgWebAppVersion=" + encodeURIComponent(tg.version || "7.0") + "&from=kislerapp";
+    return;
+  }
   if (inTG){ url.startsWith("https://t.me/") ? tg.openTelegramLink(url) : tg.openLink(url); }
   else { const a=document.createElement("a"); a.href=url; a.target="_blank"; a.rel="noopener"; document.body.appendChild(a); a.click(); a.remove(); }
 }
