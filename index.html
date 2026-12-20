@@ -290,7 +290,10 @@ const VIEWS = {
       <p>Выберите, что ближе всего к вашей ситуации. Я расскажу, как разбирал бы её у себя на приёме.</p>
       <div class="group-title">Для себя</div>
       ${r("self_alko")}${r("self_igra")}
-      <button class="route" onclick="openLink(LINKS.kurit)"><small>Для себя · курение</small><b>🚭 Тетрадь самопомощи «Бросить курить»</b></button>
+      <div class="group-title">Рабочие тетради самопомощи</div>
+      <button class="route" onclick="openLink(LINKS.brositPit)"><small>Для себя · алкоголь</small><b>🍷 «Бросить пить»: таймер тяги, тест, дневник</b></button>
+      <button class="route" onclick="openLink(LINKS.shag)"><small>Для себя · азартные игры</small><b>🧭 «Шаг к свободе»: калькулятор, дневник, симуляции</b></button>
+      <button class="route" onclick="openLink(LINKS.kurit)"><small>Для себя · курение</small><b>🚭 «Бросить курить»: тетрадь самопомощи</b></button>
       <div class="group-title">Для близких</div>
       ${r("blizkie_alko")}${r("blizkie_igra")}
       <button class="route big" onclick="haptic();go({name:'lessons'})"><small>Для близких · ${lessonCount()} уроков</small><b>📚 Уроки для близких</b></button>
