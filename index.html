@@ -466,6 +466,7 @@ document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{ haptic(); stack=[{n
   else if (sp === "vstrecha") stack.push({name:"contact", route:"", tab:"home"});
   else if (sp === "uroki") stack.push({name:"lessons"});
   else if (sp && sp.startsWith("urok_") && findLesson(sp.slice(5))) stack.push({name:"lessons"},{name:"lesson", id:sp.slice(5)});
+  else if (sp === "shag" || sp === "brositPit" || sp === "kurit"){ stack = [{name:"materials", tab:"materials"}]; render(stack[0]); setTimeout(()=>openLink(LINKS[sp]), 300); return; }
   else if (sp === "materials" || sp === "about") stack = [{name:sp, tab:sp}];
   render(stack[stack.length-1]);
 })();
