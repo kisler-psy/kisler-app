@@ -106,7 +106,7 @@ const LINKS = {
   vbkLessons: "https://t.me/+X6EeLUeorE1lYmFi",   // ссылка-приглашение в ВБК из раздела уроков
   channel: "https://t.me/doctorkisler",
   gamblersGroup: "https://t.me/+6-O-cFjKtc80MmQy",
-  brositPit: "https://study.advicepsy.com/brosit-pit",
+  brositPit: new URL("tetradi/brosit-pit.html", location.href).href,
   shag: "https://study.advicepsy.com/shag-k-svobode",
   kurit: "https://study.advicepsy.com/brosit-kurit",
   article: "https://www.psychologies.ru/wellbeing/chto-takoe-dokazatelnaya-narkologiya-i-pochemu-eto-ne-pro-kodirovki-i-vshivki/"
@@ -229,7 +229,8 @@ function openLink(url){
   haptic();
   // Тетради открываются в том же окне приложения (кроме Telegram Web, где приложение живёт во фрейме).
   // В адрес добавляем платформу, чтобы скрипт Telegram на сайте тетради включил кнопку «Назад».
-  if (inTG && url.startsWith("https://study.advicepsy.com/") && !/^web/.test(tg.platform)){
+  const local = url.includes("/tetradi/");
+  if (inTG && (local || (url.startsWith("https://study.advicepsy.com/") && !/^web/.test(tg.platform)))){
     const ov=document.createElement("div"); ov.style.cssText="position:fixed;inset:0;z-index:9999;background:rgba(245,242,236,.94);display:flex;align-items:center;justify-content:center;font:600 18px Inter,system-ui,sans-serif;color:#2d6e5e;text-align:center;padding:24px"; ov.textContent="Открываю тетрадь…"; document.body.appendChild(ov); window.addEventListener("pageshow",()=>ov.remove(),{once:true});
     location.href = url.split("#")[0] + "#tgWebAppPlatform=" + encodeURIComponent(tg.platform) + "&tgWebAppVersion=" + encodeURIComponent(tg.version || "7.0") + "&from=kislerapp";
     return;
