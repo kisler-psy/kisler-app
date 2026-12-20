@@ -345,8 +345,8 @@ const VIEWS = {
       <h2>${l.title}</h2>
       ${l.video ? `<video class="vid" style="${l.wide?"aspect-ratio:16/9;object-fit:contain":""}" src="video/${l.video}" ${l.poster?`poster="video/${l.poster}"`:""} controls playsinline preload="metadata"></video>${l.videoNote?`<p class="hint">${l.videoNote}</p>`:""}` : ""}
       ${l.img ? `<img src="img/${l.img}" alt="" style="width:100%;border-radius:12px;margin:0 0 12px;display:block">` : ""}
-      <div class="lesson-text">${l.text}</div>
       ${l.audio ? `<div class="audio"><b>🎙 Голосовое к уроку</b><p class="hint" style="margin:4px 0 0">${l.audioNote||""}</p><audio src="audio/${l.audio}" controls preload="none"></audio></div>` : ""}
+      <div class="lesson-text">${l.text}</div>
       ${l.src ? `<p class="src">Источник: ${l.src}</p>` : ""}
       <div style="height:8px"></div>
       ${joinVbk()}
