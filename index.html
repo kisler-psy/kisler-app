@@ -311,8 +311,7 @@ const VIEWS = {
       </div>
       <p class="hint">Не знаете, с чего начать? Можно отправить вот такую фразу, я её скопирую за вас:</p>
       <div class="card" style="font-style:italic">«${NEUTRAL_PHRASE}»</div>
-      <button class="btn" onclick="writeIlia()">Скопировать фразу и открыть чат</button>
-      <p class="hint" style="text-align:center">Если нужна срочная помощь, не ждите ответа в чате. [Срочный путь] <span class="draft">уточнить</span></p>`;
+      <button class="btn" onclick="writeIlia()">Скопировать фразу и открыть чат</button>`;
   },
   materials(){
     const s = saved();
@@ -331,14 +330,8 @@ const VIEWS = {
   about(){
     return `<div class="hero"><div class="ava" style="background-image:url('${AVA}')"></div>
       <div><h1>Илья Кислер</h1><p class="hint" style="margin:0">Психиатр-нарколог, психотерапевт. Больше 20 лет практики. Прага.</p></div></div>
-      <div class="card"><p>[Пара строк от вас: почему вы работаете с зависимостями и с близкими] <span class="draft">ваш текст</span></p></div>
-      <div class="group-title">Подробнее о моей работе</div>
+      <div class="group-title">Обо мне в прессе</div>
       <button class="route" onclick="openLink(LINKS.article)"><small>Журнал «Психология»</small><b>Что такое доказательная наркология и почему это не про кодировки</b></button>
-      <button class="route"><small>Интервью</small><b>Интервью с Раминой <span class="draft">ссылка</span></b></button>
-      <button class="route"><small>Т—Ж, «План Б»</small><b>Комментарий о ставках <span class="draft">ссылка</span></b></button>
-      <button class="route"><small>Доклад</small><b>Доклад о работе с близкими <span class="draft">ссылка</span></b></button>
-      <div class="group-title">Образование и документы</div>
-      <div class="card"><p class="hint" style="margin:0">[Дипломы, сертификаты, членство в ассоциациях] <span class="draft">ваши документы</span></p></div>
       ${cta("")}
       <button class="btn ghost" onclick="addHome()">Добавить на экран телефона</button>`;
   }
