@@ -330,7 +330,7 @@ const VIEWS = {
   lessons(v){
     const topics = LESSON_TOPICS.map(t=>`<div class="group-title">${t.title}</div>
       <p class="hint" style="margin:-4px 2px 8px">${t.lead}</p>
-      ${t.lessons.map(l=>`<button class="route" onclick="haptic();go({name:'lesson',id:'${l.id}',tab:'${v.tab||"home"}'})"><small>${l.date}${l.audio?" · 🎙 голосовое":""}</small><b>${l.title}</b><span class="hint" style="display:block;font-size:14px;margin-top:4px">${l.lead}</span></button>`).join("")}`).join("");
+      ${t.lessons.map(l=>`<button class="route" onclick="haptic();go({name:'lesson',id:'${l.id}',tab:'${v.tab||"home"}'})"><small>${l.date}${l.video?" · ▶ видео":""}${l.audio?" · 🎙 голосовое":""}</small><b>${l.title}</b><span class="hint" style="display:block;font-size:14px;margin-top:4px">${l.lead}</span></button>`).join("")}`).join("");
     return `${backBtn()}
       <h2>Уроки для близких</h2>
       <p>Это уроки из моего бесплатного канала «Влияние без контроля». Он для тех, у кого близкий пьёт или играет. Читайте в любом порядке, с той темы, что болит сейчас.</p>
@@ -343,7 +343,7 @@ const VIEWS = {
     return `${backBtn()}
       <p class="hint" style="margin:0 0 4px">Уроки для близких · ${t.title}</p>
       <h2>${l.title}</h2>
-      ${l.video ? `<video class="vid" src="video/${l.video}" ${l.poster?`poster="video/${l.poster}"`:""} controls playsinline preload="metadata"></video>` : ""}
+      ${l.video ? `<video class="vid" style="${l.wide?"aspect-ratio:16/9;object-fit:contain":""}" src="video/${l.video}" ${l.poster?`poster="video/${l.poster}"`:""} controls playsinline preload="metadata"></video>${l.videoNote?`<p class="hint">${l.videoNote}</p>`:""}` : ""}
       ${l.img ? `<img src="img/${l.img}" alt="" style="width:100%;border-radius:12px;margin:0 0 12px;display:block">` : ""}
       <div class="lesson-text">${l.text}</div>
       ${l.audio ? `<div class="audio"><b>🎙 Голосовое к уроку</b><p class="hint" style="margin:4px 0 0">${l.audioNote||""}</p><audio src="audio/${l.audio}" controls preload="none"></audio></div>` : ""}
