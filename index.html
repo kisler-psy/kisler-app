@@ -92,6 +92,7 @@ const CONTACT_USERNAME = "OrenDKK";               // куда ведёт «На�
 const BOT_APP_LINK = "https://t.me/kislerhelp_bot";
 const LINKS = {
   vbk: "https://t.me/+X6EeLUeorE1lYmFi",
+  channel: "https://t.me/doctorkisler",
   gamblersGroup: "https://t.me/+6-O-cFjKtc80MmQy",
   brositPit: "https://study.advicepsy.com/brosit-pit",
   shag: "https://study.advicepsy.com/shag-k-svobode",
@@ -136,7 +137,7 @@ const ROUTES = {
     next: { text: "Если писать пока не хочется, есть рабочая тетрадь. Там таймер на случай тяги, короткий тест и дневник, куда можно записывать поводы.", label: "Открыть тетрадь «Бросить пить»", url: "brositPit" }
   },
   self_igra: {
-    group: "Для себя · азартные игры",
+    group: "Для себя · ставки, казино, трейдинг, крипта",
     title: "Проиграл и хочется отыграться",
     videoNote: "Ролик: «Проиграл и хочется отыграться»",
     transcript: "<p>Проиграли. Проиграли, и сразу в голове: надо вернуть. Причём срочно, пока ещё не всё потеряно. Знакомо? Смотрите, как это обычно бывает. Человек вечером ставит на футбол, прямо с телефона, лёжа на диване. Проигрывает тысяч 20 и думает: ну ладно, сейчас поставлю 40 на верный исход и выйду в ноль.</p><p>Исход, как вы понимаете, оказывается не всегда таким уж и верным. К ночи уже минус 60, а рука опять тянется к телефону. Я бы в такой ситуации спросил одну вещь: что вы себе сказали в ту самую минуту между проигрышем и новой ставкой? Вот прямо дословно. «Я же почти выиграл»?</p><p>Или «сейчас мне точно повезёт»? Или «сейчас вот точно зайдёт»? Дело в том, что в эту минуту человек вообще не чувствует, что играет. Ему кажется, что он исправляет ошибку. Ну а кто откажется исправить ошибку? Поэтому и остановиться так трудно. Если тянет поставить прямо сейчас, откройте первую карточку под видео, там про 15 минут.</p><p>Если это повторяется после каждого проигрыша, вам во вторую карточку. Ну и написать мне можно сразу, без всяких анкет.</p>",
@@ -253,6 +254,11 @@ function cta(routeKey){
   <p class="trust">Психиатр-нарколог, психотерапевт, практикую больше двадцати лет. Без кодировок и без стыда.</p>`;
 }
 
+
+const STAY = () => `<div class="group-title">Остаться на связи</div>
+      <button class="route" onclick="openLink(LINKS.channel)"><small>Мой канал в Telegram</small><b>Доктор Кислер о зависимостях</b></button>
+      <button class="route" onclick="openLink(LINKS.vbk)"><small>Бесплатный закрытый канал для близких</small><b>«Влияние без контроля»</b></button>
+      <button class="route" onclick="openLink(LINKS.gamblersGroup)"><small>Бесплатная закрытая группа</small><b>Для тех, кто играет, торгует или вкладывается в крипту</b></button>`;
 /* ===== Экраны ===== */
 const VIEWS = {
   home(){
@@ -269,7 +275,8 @@ const VIEWS = {
       <div class="group-title">Для близких</div>
       ${r("blizkie_alko")}${r("blizkie_igra")}
       <div class="privacy">🔒 Заполнять здесь ничего не нужно. Ваши ответы никуда не уходят, и никто не узнает, что вы сюда заглядывали.</div>
-      ${cta("")}`;
+      ${cta("")}
+      ${STAY()}`;
   },
   route(v){
     const R = ROUTES[v.key];
@@ -322,8 +329,8 @@ const VIEWS = {
         <p style="margin:0">Всю историю с самого начала рассказывать не нужно, честно. ${R ? R.calm : "Можно прийти и для себя, и по поводу близкого."}</p>
       </div>
       <p class="hint">Не знаете, с чего начать? Можно отправить вот такую фразу, я её скопирую за вас:</p>
-      <div class="card" style="font-style:italic">«${NEUTRAL_PHRASE}»</div>
-      <button class="btn" onclick="writeIlia()">Скопировать фразу и открыть чат</button>`;
+      <div class="card" style="font-style:italic">«${phraseFor(v.route)}»</div>
+      <button class="btn" onclick="writeIlia('${v.route||""}')">Скопировать фразу и открыть чат</button>`;
   },
   materials(){
     const s = saved();
@@ -347,6 +354,7 @@ const VIEWS = {
       <div class="group-title">Мои статьи</div>
       ${Object.keys(ARTICLES).map(artBtn).join("")}
       ${cta("")}
+      ${STAY()}
       <button class="btn ghost" onclick="addHome()">Добавить на экран телефона</button>`;
   }
 };
@@ -363,7 +371,9 @@ function shareCard(key){
   const text = "Посмотри, тут разбор похожей ситуации";
   openLink("https://t.me/share/url?url="+encodeURIComponent(url)+"&text="+encodeURIComponent(text));
 }
-function writeIlia(){ copy(NEUTRAL_PHRASE); setTimeout(()=>openLink("https://t.me/"+CONTACT_USERNAME), 400); }
+const ROUTE_TAG = { self_alko: "про алкоголь, для себя", self_igra: "про игру, для себя", blizkie_alko: "для близких, про алкоголь", blizkie_igra: "для близких, про игру" };
+function phraseFor(r){ return NEUTRAL_PHRASE + (ROUTE_TAG[r] ? " Пишу из приложения, раздел " + ROUTE_TAG[r] + "." : " Пишу из приложения."); }
+function writeIlia(r){ copy(phraseFor(r)); setTimeout(()=>openLink("https://t.me/"+CONTACT_USERNAME), 400); }
 function addHome(){
   if (tg && tg.addToHomeScreen){ try{ tg.addToHomeScreen(); return; }catch(e){} }
   toast("Работает внутри Telegram");
