@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>Доктор Кислер о зависимостях</title>
+<meta name="claude:search" content="Черновик мини-приложения Telegram: четыре маршрута разборов ситуаций с алкоголем и азартными играми для себя и для близких, места под видео, карточки с шагом и кнопка записи на первую встречу. Похоже на мобильное приложение с вкладками внизу.">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root{
+    --bg: var(--tg-theme-bg-color, #f6f3ee);
+    --card: var(--tg-theme-secondary-bg-color, #ffffff);
+    --text: var(--tg-theme-text-color, #1f2328);
+    --hint: var(--tg-theme-hint-color, #6b7075);
+    --accent: var(--tg-theme-button-color, #2f6f62);
+    --accent-text: var(--tg-theme-button-text-color, #ffffff);
+    --link: var(--tg-theme-link-color, #2f6f62);
+    --soft: rgba(47,111,98,.10);
+    --radius: 16px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--text);
+    font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  .app{max-width:560px;margin:0 auto;padding:16px 16px 96px}
+  h1{font-size:22px;margin:0 0 4px;line-height:1.2}
+  h2{font-size:19px;margin:0 0 10px;line-height:1.25}
+  h3{font-size:16px;margin:0 0 6px}
+  p{margin:0 0 10px}
+  .hint{color:var(--hint);font-size:14px}
+  .hero{display:flex;gap:14px;align-items:center;margin:4px 0 18px}
+  .ava{width:72px;height:72px;border-radius:50%;flex:none;background:var(--soft) center/cover;
+    display:flex;align-items:center;justify-content:center;color:var(--accent);font-weight:700;font-size:13px;text-align:center}
+  .card{background:var(--card);border-radius:var(--radius);padding:16px;margin:0 0 12px;
+    box-shadow:0 1px 2px rgba(0,0,0,.05)}
+  .group-title{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--hint);margin:18px 2px 8px}
+  .route{display:block;width:100%;text-align:left;border:0;cursor:pointer;color:var(--text);
+    background:var(--card);border-radius:var(--radius);padding:14px 16px;margin:0 0 10px;font:inherit;
+    box-shadow:0 1px 2px rgba(0,0,0,.05)}
+  .route small{display:block;color:var(--hint);font-size:13px;margin-bottom:2px}
+  .route b{font-weight:600}
+  .route:active,.opt:active,.btn:active{transform:scale(.985)}
+  .video{aspect-ratio:9/16;max-height:62vh;width:100%;border-radius:var(--radius);
+    background:repeating-linear-gradient(45deg,var(--soft),var(--soft) 12px,transparent 12px,transparent 24px),var(--card);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;margin:0 0 10px;color:var(--hint)}
+  .vid{width:100%;aspect-ratio:9/16;max-height:70vh;border-radius:var(--radius);background:#000;display:block;margin:0 0 10px;object-fit:cover}
+  .video .play{width:64px;height:64px;border-radius:50%;background:var(--accent);color:var(--accent-text);
+    display:flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:12px}
+  details{background:var(--card);border-radius:var(--radius);padding:12px 16px;margin:0 0 12px}
+  summary{cursor:pointer;color:var(--link);font-weight:500}
+  details p{margin-top:10px}
+  .opt{display:block;width:100%;text-align:left;border:1.5px solid var(--accent);background:transparent;color:var(--text);
+    border-radius:var(--radius);padding:13px 16px;margin:0 0 10px;font:inherit;cursor:pointer}
+  .btn{display:block;width:100%;border:0;border-radius:12px;padding:14px;font:inherit;font-weight:600;cursor:pointer;
+    background:var(--accent);color:var(--accent-text);margin:0 0 10px;text-align:center;text-decoration:none}
+  .btn.ghost{background:var(--soft);color:var(--accent)}
+  .row{display:flex;gap:8px}
+  .row .btn{flex:1;font-size:14px;padding:12px 8px}
+  .step{border-left:4px solid var(--accent);background:var(--soft);padding:12px 14px;border-radius:0 12px 12px 0;margin:10px 0}
+  .q{margin:0 0 8px;padding-left:22px;position:relative}
+  .q:before{content:"?";position:absolute;left:0;top:0;width:16px;height:16px;border-radius:50%;background:var(--accent);
+    color:var(--accent-text);font-size:11px;display:flex;align-items:center;justify-content:center;margin-top:3px}
+  .trust{font-size:14px;color:var(--hint);text-align:center;margin:6px 0 14px}
+  .privacy{font-size:13px;color:var(--hint);background:var(--card);border-radius:12px;padding:10px 12px;margin:14px 0}
+  .draft{display:inline-block;font-size:11px;background:#ffe9a8;color:#5c4500;border-radius:6px;padding:1px 6px;margin-left:4px;vertical-align:middle}
+  .tabs{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);
+    border-top:1px solid rgba(0,0,0,.06);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+  .tab{flex:1;border:0;background:none;font:inherit;font-size:12px;color:var(--hint);padding:6px 0;cursor:pointer}
+  .tab span{display:block;font-size:20px;line-height:1.1}
+  .tab.on{color:var(--accent);font-weight:600}
+  .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#222;color:#fff;
+    padding:10px 16px;border-radius:20px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+  .toast.on{opacity:.92}
+  a{color:var(--link)}
+  .back{border:0;background:none;color:var(--link);font:inherit;padding:0;margin:0 0 12px;cursor:pointer}
+  .fade{animation:f .22s ease}
+  @keyframes f{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<nav class="tabs">
+  <button class="tab" data-tab="home"><span>🏠</span>Главная</button>
+  <button class="tab" data-tab="materials"><span>📂</span>Материалы</button>
+  <button class="tab" data-tab="about"><span>👤</span>Обо мне</button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===== Настройки (поменять в одном месте) ===== */
+const AVA = "data:image/jpeg;base64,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";
+const CONTACT_USERNAME = "OrenDKK";               // куда ведёт «Написать Илье»
+const BOT_APP_LINK = "https://t.me/BOT_USERNAME/app"; // заменить после BotFather
+const LINKS = {
+  vbk: "https://t.me/+X6EeLUeorE1lYmFi",
+  gamblersGroup: "https://t.me/+6-O-cFjKtc80MmQy",
+  brositPit: "https://study.advicepsy.com/brosit-pit",
+  shag: "https://study.advicepsy.com/shag-k-svobode",
+  article: "https://www.psychologies.ru/wellbeing/chto-takoe-dokazatelnaya-narkologiya-i-pochemu-eto-ne-pro-kodirovki-i-vshivki/"
+};
+const NEUTRAL_PHRASE = "Здравствуйте, хочу узнать, как проходит первая встреча.";
+
+/* ===== Маршруты ===== */
+const ROUTES = {
+  self_alko: {
+    group: "Для себя · алкоголь",
+    title: "Обещал себе сегодня не пить, а вечером опять налил",
+    videoNote: "Ролик: «Обещал себе не пить, а вечером налил»",
+    transcript: "<p>Знаете, какой вопрос я слышу чаще всего от тех, кто обещал себе не пить? «Доктор, ну почему у меня так получается? Почему опять всё снова-здорово?» Утром ведь всё было решено, твёрдо, без всяких вариантов. А вечером рука словно сама тянется к холодильнику. Вот представьте: человек едет утром на работу и говорит себе: всё, сегодня ни капли.</p><p>Днём совещание, начальник, мягко говоря, не в духе. Вечером дома сын не хочет садиться за уроки, крики, дверь хлопает. И часов в 8 он открывает холодильник, ну, просто посмотреть, что там есть. А в 9 уже сидит с бокалом. Утром, понятное дело, вновь себя ругает последними словами.</p><p>Так вот, я бы его не спрашивал, почему он не удержался. Ну что он может ответить? «Слабак, силы воли у меня нет». Ему от этого только хуже, от этого вопроса. Я бы спросил по-другому: а в какой момент решение поменялось? Ещё до того, как налил. Когда впервые проскочила вот эта разрешительная мысль: «Ну, может, один, и ничего страшного».</p><p>Понимаете, обычно это случается за час, за два до бокала, может быть, даже за день. Иногда ещё даже на работе. Вот это место нам и надо найти, и с ним мы и работаем. Под видео два варианта, посмотрите, какой вам ближе. А если хотите поговорить со мной, кнопка внизу, заполнять ничего не надо.</p>",
+    calm: "Не нужно сначала решать, есть ли у вас зависимость, чтобы обратиться.",
+    options: [
+      { label: "Не понимаю, есть ли проблема", card: {
+        title: "Пара вопросов себе",
+        body: `<p>Ответы никуда не уходят, их никто не увидит. Просто прочитайте и честно ответьте себе, про себя.</p>
+          <p class="q">Бывало, что утром вы решили сегодня не пить, а вечер всё равно закончился бокалом?</p>
+          <p class="q">Вы стали что-то прятать? Бутылки, чеки или просто сколько на самом деле выпили?</p>
+          <p class="q">Кто-то из близких уже заговаривал с вами об этом, а вы отшучивались или злились?</p>`,
+        step: "Если хоть где-то честный ответ «да», это уже повод поговорить. Ставить себе диагноз заранее не нужно, с этим я разберусь сам."
+      }},
+      { label: "Хочу понять, в какой момент поменялось решение", card: {
+        title: "Разбор одного вечера",
+        body: `<p>Вспомните последний такой вечер. Только без «почему я опять сорвался». Прямо по часам. Утром решили не пить. А когда впервые мелькнуло «ну, может, немного»? Где вы были в этот момент, с кем, что случилось перед этим?</p>
+          <p>Поворотов там обычно несколько, мелких, и каждый по отдельности кажется ерундой.</p>`,
+        step: "Запишите этот вечер, хоть в заметках телефона: во сколько, где, что произошло и что вы себе тогда сказали. Если придёте ко мне, возьмите эти строчки с собой, нам будет с чего начать."
+      }}
+    ],
+    next: { text: "Если писать пока не хочется, есть рабочая тетрадь. Там таймер на случай тяги, короткий тест и дневник, куда можно записывать поводы.", label: "Открыть тетрадь «Бросить пить»", url: "brositPit" }
+  },
+  self_igra: {
+    group: "Для себя · азартные игры",
+    title: "Проиграл и хочется отыграться",
+    videoNote: "Ролик: «Проиграл и хочется отыграться»",
+    transcript: "<p>Проиграли. Проиграли, и сразу в голове: надо вернуть. Причём срочно, пока ещё не всё потеряно. Знакомо? Смотрите, как это обычно бывает. Человек вечером ставит на футбол, прямо с телефона, лёжа на диване. Проигрывает тысяч 20 и думает: ну ладно, сейчас поставлю 40 на верный исход и выйду в ноль.</p><p>Исход, как вы понимаете, оказывается не всегда таким уж и верным. К ночи уже минус 60, а рука опять тянется к телефону. Я бы в такой ситуации спросил одну вещь: что вы себе сказали в ту самую минуту между проигрышем и новой ставкой? Вот прямо дословно. «Я же почти выиграл»?</p><p>Или «сейчас мне точно повезёт»? Или «сейчас вот точно зайдёт»? Дело в том, что в эту минуту человек вообще не чувствует, что играет. Ему кажется, что он исправляет ошибку. Ну а кто откажется исправить ошибку? Поэтому и остановиться так трудно. Если тянет поставить прямо сейчас, откройте первую карточку под видео, там про 15 минут.</p><p>Если это повторяется после каждого проигрыша, вам во вторую карточку. Ну и написать мне можно сразу, без всяких анкет.</p>",
+    calm: "Не нужно сначала решать, есть ли у вас зависимость, чтобы обратиться.",
+    options: [
+      { label: "Тянет поставить прямо сейчас", card: {
+        title: "Пятнадцать минут",
+        body: `<p>Тяга приходит волной. Поднимается, держится какое-то время и спадает, даже если вы с ней ничего не делаете. В эти минуты главное, чтобы телефон был не у вас в руке.</p>
+          <p>Положите его в другой комнате. Выйдите на улицу или хотя бы налейте себе воды. И засеките пятнадцать минут.</p>`,
+        step: "Через пятнадцать минут спросите себя: «Я бы сейчас поставил ту же сумму?» Если всё равно тянет, напишите мне, а ставку отложите хотя бы до моего ответа."
+      }},
+      { label: "Это повторяется после каждого проигрыша", card: {
+        title: "От проигрыша до новой ставки",
+        body: `<p>Посмотрите, как обычно идёт цепочка. Проиграли. Сразу мысль: надо вернуть. Потом расчёт, что уж сейчас-то точно повезёт. И новая ставка, побольше прежней.</p>
+          <p>Самое коварное, что в этот момент вы себя игроком вообще не чувствуете. Кажется, что вы просто исправляете ошибку.</p>`,
+        step: "Вспомните последний раз и найдите ту минуту между проигрышем и новой ставкой. Что вы себе тогда сказали? Запишите эту фразу дословно, с ней мы и будем работать."
+      }}
+    ],
+    next: { text: "Если писать пока не хочется, есть бесплатная закрытая группа. Туда приходят и те, кто ставит, и те, кто торгует или вкладывается в крипту.", label: "Вступить в бесплатную группу", url: "gamblersGroup", extra: { label: "Тетрадь «Шаг к свободе»", url: "shag" } }
+  },
+  blizkie_alko: {
+    group: "Для близких · алкоголь",
+    title: "Близкий говорит, что проблемы нет",
+    videoNote: "Ролик: «Близкий говорит, что проблемы нет»",
+    transcript: "<p>«Нет у меня никаких проблем. Отстань!» Сколько раз вы это слышали? Десять? Сто? Тысячу? Я на приёме часто слышу от жён, родственников одну фразу. Причём почти слово в слово: «Он пьяная скотина, ничем он не болен. Это я от него устала, это я уже заболела». И я их понимаю, честно.</p><p>Представьте: муж каждый вечер с пивом. В выходные побольше. Не только уж, порой, пиво. При этом работает вроде как. И ипотеку платит. И вроде всё, как у людей. Она не выдерживает и говорит ему: «Тебе лечиться надо, сколько можно!» Ну и всё, ссора, хлопнула дверь, неделю не разговаривают.</p><p>Знаете, я бы не стал её спрашивать, как заставить его признать проблему. Этот спор ещё никто не выигрывал. Я бы спросил: а что вы хотите, чтобы изменилось в ближайшую неделю? Что-то очень конкретное, совсем одно. Чтобы в субботу на дне рождения у мамы, к примеру, он был трезвый.</p><p>Ну, для примера. С этого уже можно начинать разговор. Про один вечер и про то, что вы тогда почувствовали. Под видео два варианта: как начать и что делать, если вы каждый раз ссоритесь. И да, ко мне можно прийти без него. Без родственника. Даже если он пока ни о какой помощи слышать не хочет.</p>",
+    calm: "Вы можете прийти без близкого, даже если он пока не готов к помощи.",
+    options: [
+      { label: "Не знаю, как начать разговор", card: {
+        title: "Первая фраза",
+        body: `<p>Начинать с «ты опять» или «тебе лечиться надо» почти бесполезно, человек сразу закрывается. Попробуйте начать с себя и с одного конкретного вечера. Например, так:</p>
+          <blockquote class="step" style="margin:10px 0">«Мне было тревожно в субботу, когда ты вернулся поздно и почти не помнил дорогу. Я хочу поговорить об этом, когда тебе будет удобно».</blockquote>
+          <p>И выберите момент, когда он трезвый. Лучше днём и не при детях.</p>`,
+        step: "Подставьте в эту фразу свою историю: один вечер, что вы тогда почувствовали и о чём просите. Слова «всегда» и «никогда» лучше оставить за дверью."
+      }},
+      { label: "Мы каждый раз спорим", card: {
+        title: "Вместо спора",
+        body: `<p>Спорить о том, есть у него проблема или нет, можно годами. И оба каждый раз выходят из этого спора злыми.</p>
+          <p>Попробуйте по-другому. Скажите одно наблюдение, с которым трудно поспорить, и задайте один вопрос без подвоха:</p>
+          <blockquote class="step" style="margin:10px 0">«Я заметила, что в эти выходные ты пил каждый вечер. А ты сам как к этому относишься?»</blockquote>`,
+        step: "Когда разговор снова покатится к ссоре, остановитесь на этом наблюдении. Выслушайте, что он ответит, и ничего не доказывайте. Это труднее, чем кажется, я знаю."
+      }}
+    ],
+    next: { text: "Если писать пока не хочется, загляните в бесплатный закрытый канал для близких «Влияние без контроля». Там короткие разборы как раз про такие ситуации.", label: "Перейти в канал для близких", url: "vbk" }
+  },
+  blizkie_igra: {
+    group: "Для близких · азартные игры",
+    title: "Я узнал(а) о скрытых ставках и долгах",
+    videoNote: "Ролик: «Узнали о скрытых ставках и долгах»",
+    transcript: "<p>Бывает так: вы случайно открываете выписку или приходит СМС из банка, про который вы вообще никогда не слышали, например. И внутри всё обрывается. Представьте картину. Жена находит у мужа микрозаймы, и сумма там такая, что, блин, темнеет в глазах. Первое желание понятное: усадить его и допросить.</p><p>Сколько, где, с какого времени, почему врал мне. Он клянётся, что это в последний раз. И тут же просит, умоляет закрыть ещё один долг. Потому что иначе, мол, позвонят на работу, выгонят с работы. Ну и так далее. Так вот, первое, о чём я спрошу, будет даже не про него.</p><p>Вы сами-то сейчас в безопасности? Ваши деньги, ваши карты, кредиты, где стоит ваша подпись? Вот с этого мы начинаем, с этого мы начинаем. А про его игру поговорим обязательно, но чуть позже. И ещё. Пожалуйста, не переводите деньги в тот же день, когда просит. Даже если давит и говорит, что срочно.</p><p>Особенно если говорит, что срочно. Под видео есть фраза для первого разговора и фраза на случай, когда снова просит денег. А написать мне можно, даже если он о помощи и слышать пока не хочет.</p>",
+    calm: "Вы можете прийти без близкого, даже если он пока не готов к помощи.",
+    options: [
+      { label: "Не знаю, как об этом заговорить", card: {
+        title: "Первая реплика",
+        body: `<p>Первое желание почти у всех одно: допрос. Сколько, где, почему врал. И человек тут же уходит в глухую оборону.</p>
+          <p>Можно начать иначе:</p>
+          <blockquote class="step" style="margin:10px 0">«Я видела выписку. Мне страшно, и ругаться я не хочу. Давай вечером сядем и спокойно посмотрим, что происходит с деньгами».</blockquote>`,
+        step: "Не начинайте разговор в ту же минуту, как узнали. Назначьте время, хотя бы через час. За этот час тон разговора сильно меняется."
+      }},
+      { label: "Меня снова просят дать денег", card: {
+        title: "Не решать сгоряча",
+        body: `<p>Просьбу почти всегда подают как срочную: надо прямо сегодня, иначе будет беда. На этой срочности всё и держится.</p>
+          <blockquote class="step" style="margin:10px 0">«Я не готова решить это прямо сейчас. Давай вернёмся к этому завтра вечером, я подумаю».</blockquote>`,
+        step: "В день просьбы денег не переводите. Если не знаете, что ответить завтра, напишите мне, разберём вместе."
+      }}
+    ],
+    next: { text: "Если писать пока не хочется, загляните в бесплатный закрытый канал для близких «Влияние без контроля».", label: "Перейти в канал для близких", url: "vbk" }
+  }
+};
+
+/* ===== Telegram ===== */
+const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+const inTG = !!(tg && tg.initData !== undefined && tg.platform && tg.platform !== "unknown");
+if (tg){ try{ tg.ready(); tg.expand(); }catch(e){} }
+function haptic(kind){ try{ tg && tg.HapticFeedback && (kind==="ok" ? tg.HapticFeedback.notificationOccurred("success") : tg.HapticFeedback.impactOccurred("light")); }catch(e){} }
+function openLink(url){
+  haptic();
+  if (inTG){ url.startsWith("https://t.me/") ? tg.openTelegramLink(url) : tg.openLink(url); }
+  else { const a=document.createElement("a"); a.href=url; a.target="_blank"; a.rel="noopener"; document.body.appendChild(a); a.click(); a.remove(); }
+}
+function toast(t){ const el=document.getElementById("toast"); el.textContent=t; el.classList.add("on"); setTimeout(()=>el.classList.remove("on"),1800); }
+async function copy(t){
+  try{ await navigator.clipboard.writeText(t); toast("Скопировано"); haptic("ok"); }
+  catch(e){ const a=document.createElement("textarea"); a.value=t; document.body.appendChild(a); a.select(); document.execCommand("copy"); a.remove(); toast("Скопировано"); }
+}
+
+/* ===== Сохранённые карточки (только на этом устройстве) ===== */
+function saved(){ try{ return JSON.parse(localStorage.getItem("kisler_saved")||"[]"); }catch(e){ return []; } }
+function saveCard(key){ const s=saved(); if(!s.includes(key)){ s.push(key); localStorage.setItem("kisler_saved",JSON.stringify(s)); } toast("Сохранено в «Материалах»"); haptic("ok"); }
+
+/* ===== Навигация ===== */
+const app = document.getElementById("app");
+let stack = [];
+function go(view, push=true){ if(push) stack.push(view); render(view); }
+function back(){ stack.pop(); render(stack[stack.length-1] || {name:"home"}); }
+function setBack(){
+  if(!tg || !tg.BackButton) return;
+  stack.length>1 ? tg.BackButton.show() : tg.BackButton.hide();
+}
+if (tg && tg.BackButton) tg.BackButton.onClick(back);
+
+function render(v){
+  app.innerHTML = "";
+  const box = document.createElement("div"); box.className="fade";
+  box.innerHTML = VIEWS[v.name](v);
+  app.appendChild(box);
+  document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("on", t.dataset.tab===(v.tab||"home")));
+  window.scrollTo(0,0);
+  setBack();
+}
+
+function backBtn(){ return stack.length>1 && !inTG ? `<button class="back" onclick="back()">‹ Назад</button>` : ""; }
+function cta(routeKey){
+  return `<button class="btn" onclick="go({name:'contact', route:'${routeKey||""}', tab:'home'})">Написать Илье о первой встрече</button>
+  <p class="trust">Психиатр-нарколог, психотерапевт, практикую больше двадцати лет. Без кодировок и без стыда.</p>`;
+}
+
+/* ===== Экраны ===== */
+const VIEWS = {
+  home(){
+    const r = (k)=>`<button class="route" onclick="haptic();go({name:'route',key:'${k}'})"><small>${ROUTES[k].group}</small><b>${ROUTES[k].title}</b></button>`;
+    return `
+      <div class="hero">
+        <div class="ava" style="background-image:url('${AVA}')"></div>
+        <div><h1>Илья Кислер</h1>
+        <p class="hint" style="margin:0">Психиатр-нарколог, психотерапевт. Работаю с зависимым поведением и с близкими.</p></div>
+      </div>
+      <p>Выберите, что ближе всего к вашей ситуации. Я расскажу, как разбирал бы её у себя на приёме.</p>
+      <div class="group-title">Для себя</div>
+      ${r("self_alko")}${r("self_igra")}
+      <div class="group-title">Для близких</div>
+      ${r("blizkie_alko")}${r("blizkie_igra")}
+      <div class="privacy">🔒 Заполнять здесь ничего не нужно. Ваши ответы никуда не уходят, и никто не узнает, что вы сюда заглядывали.</div>
+      ${cta("")}`;
+  },
+  route(v){
+    const R = ROUTES[v.key];
+    const opts = R.options.map((o,i)=>`<button class="opt" onclick="haptic();go({name:'card',key:'${v.key}',i:${i}})">${o.label}</button>`).join("");
+    return `${backBtn()}
+      <p class="hint" style="margin:0 0 4px">${R.group}</p>
+      <h2>${R.title}</h2>
+      <video class="vid" src="video/${v.key}.mp4" poster="video/${v.key}.jpg" controls playsinline preload="metadata"></video>
+      <details><summary>Текстовая версия</summary>${R.transcript}</details>
+      <h3>Что ближе к вам?</h3>
+      ${opts}
+      <div style="height:6px"></div>
+      <p class="hint" style="text-align:center">${R.calm}</p>
+      ${cta(v.key)}`;
+  },
+  card(v){
+    const R = ROUTES[v.key], O = R.options[v.i], C = O.card;
+    const nx = R.next;
+    const ck = v.key+":"+v.i;
+    return `${backBtn()}
+      <p class="hint" style="margin:0 0 4px">${R.group}</p>
+      <div class="card">
+        <h2>${C.title} </h2>
+        ${C.body}
+        <div class="step"><b>Шаг на сегодня.</b> ${C.step}</div>
+      </div>
+      <div class="row">
+        <button class="btn ghost" onclick="saveCard('${ck}')">Сохранить</button>
+        <button class="btn ghost" onclick="copyCard('${v.key}',${v.i})">Скопировать</button>
+        <button class="btn ghost" onclick="shareCard('${v.key}')">Отправить</button>
+      </div>
+      ${cta(v.key)}
+      <div class="card">
+        <p>${nx.text}</p>
+        <button class="btn ghost" onclick="openLink(LINKS.${nx.url})">${nx.label}</button>
+        ${nx.extra ? `<button class="btn ghost" onclick="openLink(LINKS.${nx.extra.url})">${nx.extra.label}</button>` : ""}
+      </div>`;
+  },
+  contact(v){
+    const R = v.route ? ROUTES[v.route] : null;
+    return `${backBtn()}
+      <h2>Что будет, когда вы напишете</h2>
+      <video class="vid" src="video/vstrecha.mp4" poster="video/vstrecha.jpg" controls playsinline preload="metadata"></video>
+      <div class="card">
+        <p><b>Кто ответит.</b> Скорее всего я сам, иногда мой помощник.</p>
+        <p><b>Когда.</b> Обычно в течение суток, максимум через двое.</p>
+        <p><b>Первая встреча.</b> Бесплатная, 20 минут, только онлайн. Камеру нужно будет включить, это обязательное условие.</p>
+        <p style="margin:0">Всю историю с самого начала рассказывать не нужно, честно. ${R ? R.calm : "Можно прийти и для себя, и по поводу близкого."}</p>
+      </div>
+      <p class="hint">Не знаете, с чего начать? Можно отправить вот такую фразу, я её скопирую за вас:</p>
+      <div class="card" style="font-style:italic">«${NEUTRAL_PHRASE}»</div>
+      <button class="btn" onclick="writeIlia()">Скопировать фразу и открыть чат</button>
+      <p class="hint" style="text-align:center">Если нужна срочная помощь, не ждите ответа в чате. [Срочный путь] <span class="draft">уточнить</span></p>`;
+  },
+  materials(){
+    const s = saved();
+    const savedHtml = s.length ? s.map(k=>{ const [rk,i]=k.split(":"); const R=ROUTES[rk]; if(!R) return ""; return `<button class="route" onclick="go({name:'card',key:'${rk}',i:${i},tab:'materials'})"><small>${R.group}</small><b>${R.options[i].card.title}</b></button>`; }).join("")
+      : `<p class="hint">Пока пусто. Нажмите «Сохранить» под любой карточкой, и она появится здесь. Хранится только на вашем телефоне.</p>`;
+    return `<h2>Материалы</h2>
+      <div class="group-title">Мои сохранённые карточки</div>${savedHtml}
+      <div class="group-title">Рабочие тетради</div>
+      <button class="route" onclick="openLink(LINKS.brositPit)"><small>Для себя · алкоголь</small><b>«Бросить пить»: таймер тяги, тест, дневник</b></button>
+      <button class="route" onclick="openLink(LINKS.shag)"><small>Для себя · азартные игры</small><b>«Шаг к свободе»: калькулятор, дневник, симуляции</b></button>
+      <div class="group-title">Для близких</div>
+      <button class="route" onclick="openLink(LINKS.vbk)"><small>Бесплатный закрытый канал</small><b>«Влияние без контроля»</b></button>
+      <div class="group-title">Все разборы</div>
+      ${Object.keys(ROUTES).map(k=>`<button class="route" onclick="go({name:'route',key:'${k}',tab:'materials'})"><small>${ROUTES[k].group}</small><b>${ROUTES[k].title}</b></button>`).join("")}`;
+  },
+  about(){
+    return `<div class="hero"><div class="ava" style="background-image:url('${AVA}')"></div>
+      <div><h1>Илья Кислер</h1><p class="hint" style="margin:0">Психиатр-нарколог, психотерапевт. Больше 20 лет практики. Прага.</p></div></div>
+      <div class="card"><p>[Пара строк от вас: почему вы работаете с зависимостями и с близкими] <span class="draft">ваш текст</span></p></div>
+      <div class="group-title">Подробнее о моей работе</div>
+      <button class="route" onclick="openLink(LINKS.article)"><small>Журнал «Психология»</small><b>Что такое доказательная наркология и почему это не про кодировки</b></button>
+      <button class="route"><small>Интервью</small><b>Интервью с Раминой <span class="draft">ссылка</span></b></button>
+      <button class="route"><small>Т—Ж, «План Б»</small><b>Комментарий о ставках <span class="draft">ссылка</span></b></button>
+      <button class="route"><small>Доклад</small><b>Доклад о работе с близкими <span class="draft">ссылка</span></b></button>
+      <div class="group-title">Образование и документы</div>
+      <div class="card"><p class="hint" style="margin:0">[Дипломы, сертификаты, членство в ассоциациях] <span class="draft">ваши документы</span></p></div>
+      ${cta("")}
+      <button class="btn ghost" onclick="addHome()">Добавить на экран телефона</button>`;
+  }
+};
+
+/* ===== Действия ===== */
+function cardText(key,i){
+  const C = ROUTES[key].options[i].card;
+  const tmp = document.createElement("div"); tmp.innerHTML = C.body;
+  return C.title + "\n\n" + tmp.innerText.trim() + "\n\nШаг на сегодня. " + C.step + "\n\nИлья Кислер, психиатр-нарколог";
+}
+function copyCard(key,i){ copy(cardText(key,i)); }
+function shareCard(key){
+  const url = BOT_APP_LINK + "?startapp=" + key;
+  const text = "Посмотри, тут разбор похожей ситуации";
+  openLink("https://t.me/share/url?url="+encodeURIComponent(url)+"&text="+encodeURIComponent(text));
+}
+function writeIlia(){ copy(NEUTRAL_PHRASE); setTimeout(()=>openLink("https://t.me/"+CONTACT_USERNAME), 400); }
+function addHome(){
+  if (tg && tg.addToHomeScreen){ try{ tg.addToHomeScreen(); return; }catch(e){} }
+  toast("Работает внутри Telegram");
+}
+
+/* ===== Вкладки и старт ===== */
+document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{ haptic(); stack=[{name:t.dataset.tab, tab:t.dataset.tab}]; render(stack[0]); });
+
+(function start(){
+  const qs = new URLSearchParams(location.search);
+  const sp = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || qs.get("startapp") || qs.get("tgWebAppStartParam") || location.hash.replace("#","");
+  stack = [{name:"home"}];
+  if (sp && ROUTES[sp]) stack.push({name:"route", key:sp});
+  render(stack[stack.length-1]);
+})();
+</script>
+</body>
+</html>
