@@ -102,9 +102,10 @@ const ARTICLES = {
   syn: { src: "Психология", title: "«Мой сын делает ставки»: что делать родителям взрослого игрока", url: "https://www.psychologies.ru/articles/moi-syn-delaet-stavki-chto-delat-roditelyam-vzroslogo-igroka/" },
   mam: { src: "Психология", title: "«Мам, это правда в последний раз»: как семья может помочь справиться с игровой зависимостью", url: "https://www.psychologies.ru/articles/mam-eto-pravda-v-poslednii-raz-kak-semya-mozhet-pomoch-ludomanu-spravitsya-s-zavisimostyu/" },
   sozav: { src: "Психология", title: "Тебя называют «созависимым»? Нарколог объясняет, почему это опасный термин", url: "https://www.psychologies.ru/standpoint/tebya-nazyvayut-sozavisimym-oi-oni-ne-pravy-narkolog-obyasnyaet-pochemu-eto-opasnyi-termin/" },
+  depnul: { src: "Психология", title: "«Депнул в казик»: как составить промпт, чтобы ИИ помог вам в лечении лудомании", url: "https://www.psychologies.ru/articles/depnul-v-kazik-kak-sostavit-prompt-chtoby-ii-pomog-vam-v-lechenii-ludomanii/" },
   gazeta: { src: "Газета.ру", title: "Различия между «мужским» и «женским» алкоголизмом", url: "https://www.gazeta.ru/social/news/2020/11/29/n_15291739.shtml" }
 };
-const ROUTE_READ = { self_alko: "dokaz", self_igra: "syn", blizkie_alko: "sozav", blizkie_igra: "mam" };
+const ROUTE_READ = { self_alko: "dokaz", self_igra: "depnul", blizkie_alko: "sozav", blizkie_igra: "mam" };
 function artBtn(k){ const a=ARTICLES[k]; return `<button class="route" onclick="openLink(ARTICLES.${k}.url)"><small>${a.src}</small><b>${a.title}</b></button>`; }
 const NEUTRAL_PHRASE = "Здравствуйте, хочу узнать, как проходит первая встреча.";
 
